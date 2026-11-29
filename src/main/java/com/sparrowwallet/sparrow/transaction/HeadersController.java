@@ -975,9 +975,8 @@ public class HeadersController extends TransactionFormController implements Init
         }
 
         var isMweb = blockTransaction.getSpending().isEmpty();
-        if(headersForm.getWalletTransaction() != null && headersForm.getWalletTransaction().getWallet() != null) {
-            Wallet wallet = headersForm.getWalletTransaction().getWallet();
-            isMweb = wallet.getScriptType() == ScriptType.MWEB;
+        if(headersForm.getWallet() != null) {
+            isMweb = headersForm.getWallet().getScriptType() == ScriptType.MWEB;
         }
         if(unproven && !isMweb) {
             verifyBlockTransaction(blockTransaction);
