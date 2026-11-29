@@ -106,11 +106,7 @@ public class TransactionController implements Initializable {
         }
     }
 
-    private TreeItem<TransactionForm> buildTxTree() {
-        HeadersForm headersForm = new HeadersForm(txdata);
-        TreeItem<TransactionForm> rootItem = new TreeItem<>(headersForm);
-        rootItem.setExpanded(true);
-
+    private void buildTxTree(TreeItem<TransactionForm> rootItem) {
         InputsForm inputsForm = new InputsForm(txdata);
         TreeItem<TransactionForm> inputsItem = new TreeItem<>(inputsForm);
         inputsItem.setExpanded(true);
@@ -151,9 +147,9 @@ public class TransactionController implements Initializable {
             }
         }
 
+        rootItem.getChildren().clear();
         rootItem.getChildren().add(inputsItem);
         rootItem.getChildren().add(outputsItem);
-        return rootItem;
     }
 
     private void initializeTxTree() {
@@ -164,7 +160,12 @@ public class TransactionController implements Initializable {
             }
         });
 
-        txtree.setRoot(buildTxTree());
+        HeadersForm headersForm = new HeadersForm(txdata);
+        TreeItem<TransactionForm> rootItem = new TreeItem<>(headersForm);
+        rootItem.setExpanded(true);
+
+        buildTxTree(rootItem);
+        txtree.setRoot(rootItem);
 
         txtree.setCellFactory(tc -> new TreeCell<>() {
             @Override
@@ -229,7 +230,6 @@ public class TransactionController implements Initializable {
         });
 
         txtree.getSelectionModel().selectedItemProperty().addListener((observable, old_val, selectedItem) -> {
-            if(selectedItem == null) return;
             TransactionForm transactionForm = selectedItem.getValue();
             if(transactionForm instanceof PageForm) {
                 PageForm pageForm = (PageForm)transactionForm;
@@ -757,8 +757,8 @@ public class TransactionController implements Initializable {
         if(event.getPsbt().equals(getPSBT())) {
             txhex.setTransaction(getTransaction());
             highlightTxHex();
-            txtree.setRoot(buildTxTree());
-            txtree.getSelectionModel().select(txtree.getRoot());
+            buildTxTree(txtree.getRoot());
+            txtree.refresh();
         }
     }
 
