@@ -32,15 +32,16 @@ jobs:
         run: ./gradlew jpackage
       - name: Codesign, package and notarize macOS distribution
         if: ${{ runner.os == 'macOS' }}
-        uses: sparrow-ltc/github-actions/codesign-macos@main
-        with:
-          app-name: Sparrow-LTC
-          certificate: ${{ secrets.MACOS_CERTIFICATE }}
-          certificate-password: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
-          apple-id: ${{ secrets.MACOS_NOTARIZATION_APPLE_ID }}
-          team-id: ${{ secrets.MACOS_NOTARIZATION_TEAM_ID }}
-          notarization-password: ${{ secrets.MACOS_NOTARIZATION_PASSWORD }}
-          identity: 'Apple Development: Hector Chu (M86HTTQ7YG)'
+        run: |
+          VERSION=$(grep "^version = " build.gradle | sed "s/version = '\(.*\)'/\1/")
+          ARCH=aarch64; [[ ${{ runner.arch }} == X64 ]] && ARCH=x86_64
+          brew install create-dmg
+          create-dmg --volname Sparrow-LTC \
+            --volicon src/main/deploy/package/macos/sparrow-ltc.icns \
+            --background src/main/deploy/package/macos/installer-background.png \
+            --window-pos 200 140 --window-size 520 300 --icon-size 100 \
+            --icon Sparrow-LTC.app 120 120 --app-drop-link 400 120 \
+            build/jpackage/Sparrow-LTC-$VERSION-$ARCH.dmg build/jpackage
       - name: Package Windows zip distribution
         if: ${{ runner.os == 'Windows' }}
         run: ./gradlew packageZipDistribution
